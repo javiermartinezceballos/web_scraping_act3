@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tablero de BI - Tiendas Calzatodo</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Chart.js para Visualización Analítica -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { background-color: #f3f4f7; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+        .card { border: none; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); margin-bottom: 24px; transition: transform 0.2s; }
+        .card:hover { transform: translateY(-2px); }
+        .kpi { font-size: 2.8rem; font-weight: 800; color: #0d6efd; line-height: 1.2; }
+        .header-panel { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 30px; border-radius: 16px; margin-bottom: 30px; box-shadow: 0 6px 20px rgba(30, 60, 114, 0.15); }
+        .search-box { border-radius: 20px; padding: 10px 20px; border: 1px solid #ced4da; }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <!-- Panel de Cabecera -->
+        <div class="header-panel d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h1 class="mb-1 fw-bold">📊 Dashboard BI Inteligente</h1>
+                <p class="mb-0 opacity-80">Análisis de Oferta e Inteligencia de Precios - Tiendas Calzatodo</p>
+            </div>
+            <div>
+                <span class="badge bg-light text-dark px-3 py-2 fs-6 rounded-pill shadow-sm">Actualización programada cada miércoles hasta Dic 9, 2026</span>
+            </div>
+        </div>
+
+        <!-- Tarjetas de Métricas Clave (KPIs) -->
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card p-4 text-center">
+                    <h6 class="text-muted text-uppercase fw-semibold mb-2">Total Referencias</h6>
+                    <div class="kpi">82</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-4 text-center">
+                    <h6 class="text-muted text-uppercase fw-semibold mb-2">Categoría Principal</h6>
+                    <div class="kpi fs-2 text-success mt-2">Calzado Outdoor</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-4 text-center">
+                    <h6 class="text-muted text-uppercase fw-semibold mb-2">Fecha Límite Automática</h6>
+                    <div class="kpi fs-3 text-danger mt-2">9 de Dic, 2026</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Área de Analítica Gráfica -->
+        <div class="row">
+            <div class="col-lg-7">
+                <div class="card p-4">
+                    <h5 class="fw-bold mb-3">Distribución de Stock y Catálogo por Marca</h5>
+                    <div style="position: relative; height: 260px;">
+                        <canvas id="chartMarcas"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card p-4 h-100">
+                    <h5 class="fw-bold mb-3">⚙️ Cronograma de Extracción</h5>
+                    <p class="text-secondary">Este tablero se actualiza automáticamente los miércoles a las 19:00 UTC (7:00 PM de Colombia). El ciclo finalizará automáticamente el 9 de diciembre de 2026.</p>
+                    <div class="alert alert-success d-flex align-items-center mb-0" role="alert">
+                        <div>
+                            <strong>Frecuencia:</strong> Semanal (Miércoles)<br>
+                            <strong>Hora:</strong> 7:00 PM (19:00 UTC)<br>
+                            <strong>Límite:</strong> 9-Dic-2026
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla de Datos Integrada -->
+        <div class="card p-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+                <h5 class="fw-bold mb-0">Explorador Detallado de Productos</h5>
+                <input type="text" id="buscador" class="form-control search-box w-100 w-md-50" placeholder="🔍 Buscar por marca o modelo...">
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-primary">
+                        <tr>
+                            <th>Referencia (SKU)</th>
+                            <th>Nombre y Marca</th>
+                            <th>Precio de Venta</th>
+                            <th>Características</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaProductos">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const marcasLabels = ["24 Walks", "Skechers", "Cartago", "Rider", "New balance", "Throwing", "River Creek", "Rockland", "Aldo Masconi"];
+        const marcasValores = [25, 13, 3, 5, 10, 8, 3, 1, 14];
+        const productos = [{"Referencia (SKU)": 463910, "Nombre/Marca": "[24 Walks] Tenis Casual de Hombre 24 walks Ego", "Valor": "$203,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 1)"}, {"Referencia (SKU)": 463898, "Nombre/Marca": "[24 Walks] Tenis Casual de Hombre 24 walks Aro", "Valor": "$203,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 1)"}, {"Referencia (SKU)": 453642, "Nombre/Marca": "[24 Walks] Tenis Casual de Hombre 24 walks 2285.206", "Valor": "$119,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 1)"}, {"Referencia (SKU)": 464716, "Nombre/Marca": "[24 Walks] Tenis Casual de Hombre 24 walks Lyan", "Valor": "$203,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 1)"}, {"Referencia (SKU)": 463886, "Nombre/Marca": "[24 Walks] Mocasin Casual de Hombre 24 walks Authentic", "Valor": "$127,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 1)"}, {"Referencia (SKU)": 463916, "Nombre/Marca": "[24 Walks] Tenis Casual de Hombre 24 walks Vim", "Valor": "$203,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 1)"}, {"Referencia (SKU)": 461896, "Nombre/Marca": "[Skechers] Tenis Deportivo de Hombre Skechers  232644wnv", "Valor": "$199,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 1)"}, {"Referencia (SKU)": 461889, "Nombre/Marca": "[Skechers] Zapato Deportivo de Hombre Skechers 211274dktp", "Valor": "$223,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 1)"}, {"Referencia (SKU)": 463809, "Nombre/Marca": "[Cartago] Sandalia Beach de Hombre Cartago Cartago roma x slide (cf164)", "Valor": "$119,900.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 1)"}, {"Referencia (SKU)": 463804, "Nombre/Marca": "[Cartago] Sandalia Beach de Hombre Cartago Cartago egeu v thong (cb956)", "Valor": "$69,900.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 1)"}, {"Referencia (SKU)": 463776, "Nombre/Marca": "[Rider] Sandalia Beach de Hombre Rider Trace plus thong (cb774)", "Valor": "$79,900.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 1)"}, {"Referencia (SKU)": 463780, "Nombre/Marca": "[Rider] Sandalia Beach de Hombre Rider Trace plus thong (cc860)", "Valor": "$79,900.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 1)"}, {"Referencia (SKU)": 461868, "Nombre/Marca": "[Skechers] Tenis Deportivo de Hombre Skechers  183530blk", "Valor": "$183,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 1)"}, {"Referencia (SKU)": 461847, "Nombre/Marca": "[Skechers] Tenis Deportivo de Hombre Skechers  118155bbk", "Valor": "$199,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 1)"}, {"Referencia (SKU)": 461861, "Nombre/Marca": "[Skechers] Tenis Deportivo de Hombre Skechers  183410wbk", "Valor": "$239,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 1)"}, {"Referencia (SKU)": 461882, "Nombre/Marca": "[Skechers] Zapato Deportivo de Hombre Skechers 205917choc", "Valor": "$239,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 1)"}, {"Referencia (SKU)": 465521, "Nombre/Marca": "[24 Walks] Tenis Institucional Unisex 24 walks  231 zr", "Valor": "$111,900.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 1)"}, {"Referencia (SKU)": 454448, "Nombre/Marca": "[Rider] Sandalia Beach de Hombre Rider 12675c graphics thong ad (ca835)", "Valor": "$35,900.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 1)"}, {"Referencia (SKU)": 454443, "Nombre/Marca": "[Rider] Sandalia Beach de Hombre Rider 12675c graphics thong ad (ca833)", "Valor": "$35,900.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 1)"}, {"Referencia (SKU)": 454433, "Nombre/Marca": "[Cartago] Sandalia Beach de Hombre Cartago 12203c alabama slide ad (bk515)", "Valor": "$69,900.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 2)"}, {"Referencia (SKU)": 462666, "Nombre/Marca": "[24 Walks] Zapato Casual de Hombre 24 walks Tenis 603 st", "Valor": "$103,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 2)"}, {"Referencia (SKU)": 461903, "Nombre/Marca": "[Skechers] Tenis Deportivo de Hombre Skechers  233132tpe", "Valor": "$239,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 2)"}, {"Referencia (SKU)": 444597, "Nombre/Marca": "[Skechers] Tenis Deportivo de Hombre Skechers  217113bbk", "Valor": "$263,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 2)"}, {"Referencia (SKU)": 444567, "Nombre/Marca": "[Skechers] Zapato Casual de Hombre Skechers 183410wnvr", "Valor": "$263,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 2)"}, {"Referencia (SKU)": 461854, "Nombre/Marca": "[Skechers] Tenis Deportivo de Hombre Skechers  118155tpe", "Valor": "$199,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 2)"}, {"Referencia (SKU)": 444543, "Nombre/Marca": "[Skechers] Tenis Deportivo de Hombre Skechers  129735bkw", "Valor": "$263,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 2)"}, {"Referencia (SKU)": 444510, "Nombre/Marca": "[New balance] Tenis Deportivo de Hombre New balance  m3731pd", "Valor": "$287,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 2)"}, {"Referencia (SKU)": 444517, "Nombre/Marca": "[New balance] Tenis Deportivo de Hombre New balance  m3735i3", "Valor": "$359,900.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 2)"}, {"Referencia (SKU)": 443451, "Nombre/Marca": "[24 Walks] Tenis Casual de Hombre 24 walks H-d793m-3", "Valor": "$151,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 2)"}, {"Referencia (SKU)": 443458, "Nombre/Marca": "[Throwing] Tenis Deportivo de Hombre Throwing  t-d889m", "Valor": "$123,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 2)"}, {"Referencia (SKU)": 443434, "Nombre/Marca": "[24 Walks] Tenis Casual de Hombre 24 walks Ae030m", "Valor": "$151,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 2)"}, {"Referencia (SKU)": 442818, "Nombre/Marca": "[Throwing] Tenis Deportivo de Hombre Throwing  aa5531m", "Valor": "$123,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 2)"}, {"Referencia (SKU)": 444609, "Nombre/Marca": "[Skechers] Tenis Deportivo de Hombre Skechers  221140bkw", "Valor": "$303,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 2)"}, {"Referencia (SKU)": 451498, "Nombre/Marca": "[River Creek] Bota/botin Casual de Hombre River creek  vulk", "Valor": "$131,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 2)"}, {"Referencia (SKU)": 451492, "Nombre/Marca": "[River Creek] Bota/botin Casual de Hombre River creek  krox", "Valor": "$131,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 2)"}, {"Referencia (SKU)": 451504, "Nombre/Marca": "[River Creek] Tenis Casual de Hombre River creek  neix", "Valor": "$131,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 3)"}, {"Referencia (SKU)": 418017, "Nombre/Marca": "[Rockland] Tenis Casual de Hombre Rockland   rok davi/low h3a", "Valor": "$231,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 3)"}, {"Referencia (SKU)": 444579, "Nombre/Marca": "[Skechers] Zapato Casual de Hombre Skechers 211370dktp", "Valor": "$279,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 3)"}, {"Referencia (SKU)": 452474, "Nombre/Marca": "[Throwing] Tenis Deportivo Unisex Throwing  aw53077w - RIGO", "Valor": "$143,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 3)"}, {"Referencia (SKU)": 451480, "Nombre/Marca": "[24 Walks] Tenis Casual de Hombre 24 walks 6146a", "Valor": "$203,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 3)"}, {"Referencia (SKU)": 451444, "Nombre/Marca": "[24 Walks] Tenis Casual de Hombre 24 walks Axon", "Valor": "$195,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 3)"}, {"Referencia (SKU)": 451450, "Nombre/Marca": "[24 Walks] Mocasin Casual de Hombre 24 walks Zuko", "Valor": "$195,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 3)"}, {"Referencia (SKU)": 418783, "Nombre/Marca": "[New balance] Tenis Casual de Hombre New balance Bb80bll", "Valor": "$249,900.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 3)"}, {"Referencia (SKU)": 418809, "Nombre/Marca": "[New balance] Tenis Casual de Hombre New balance Bb80bnn", "Valor": "$249,900.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 3)"}, {"Referencia (SKU)": 418822, "Nombre/Marca": "[New balance] Tenis Casual de Hombre New balance Bb80blk", "Valor": "$249,900.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 3)"}, {"Referencia (SKU)": 451486, "Nombre/Marca": "[24 Walks] Tenis Casual de Hombre 24 walks 614b", "Valor": "$203,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 3)"}, {"Referencia (SKU)": 451468, "Nombre/Marca": "[Aldo Masconi] Tenis Casual de Hombre Aldo masconi 6120a", "Valor": "$203,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 3)"}, {"Referencia (SKU)": 451757, "Nombre/Marca": "[Rider] Sandalia Beach de Hombre Rider 12562c rider r10 (by964)", "Valor": "$59,900.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 3)"}, {"Referencia (SKU)": 451510, "Nombre/Marca": "[Aldo Masconi] Tenis Casual de Hombre Aldo masconi 0401-2", "Valor": "$203,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 3)"}, {"Referencia (SKU)": 451474, "Nombre/Marca": "[Aldo Masconi] Tenis Casual de Hombre Aldo masconi 6120b", "Valor": "$203,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 3)"}, {"Referencia (SKU)": 442381, "Nombre/Marca": "[Aldo Masconi] Bota/botin Formal de Hombre Aldo masconi  b22617-1", "Valor": "$127,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 3)"}, {"Referencia (SKU)": 443332, "Nombre/Marca": "[24 Walks] Tenis Casual de Hombre 24 walks 2275.128", "Valor": "$123,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 3)"}, {"Referencia (SKU)": 449306, "Nombre/Marca": "[24 Walks] Tenis Casual de Hombre 24 walks Tribo", "Valor": "$203,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 3)"}, {"Referencia (SKU)": 451522, "Nombre/Marca": "[Aldo Masconi] Tenis Casual de Hombre Aldo masconi 0420-1", "Valor": "$203,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 3)"}, {"Referencia (SKU)": 451438, "Nombre/Marca": "[24 Walks] Tenis Casual de Hombre 24 walks Koda", "Valor": "$195,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 4)"}, {"Referencia (SKU)": 442356, "Nombre/Marca": "[Aldo Masconi] Mocasin Casual de Hombre Aldo masconi H25068-5", "Valor": "$123,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 4)"}, {"Referencia (SKU)": 444524, "Nombre/Marca": "[New balance] Tenis Deportivo de Hombre New balance  m3739vc", "Valor": "$279,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 4)"}, {"Referencia (SKU)": 444492, "Nombre/Marca": "[New balance] Tenis Deportivo de Hombre New balance  m46064d", "Valor": "$255,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 4)"}, {"Referencia (SKU)": 425154, "Nombre/Marca": "[New balance] Tenis Casual de Hombre New balance  m413lk3", "Valor": "$239,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 4)"}, {"Referencia (SKU)": 444498, "Nombre/Marca": "[New balance] Tenis Deportivo de Hombre New balance  m41371f", "Valor": "$239,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 4)"}, {"Referencia (SKU)": 444504, "Nombre/Marca": "[New balance] Tenis Deportivo de Hombre New balance  m4139mm", "Valor": "$239,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 4)"}, {"Referencia (SKU)": 442369, "Nombre/Marca": "[Aldo Masconi] Tenis Formal de Hombre Aldo masconi B22458-3", "Valor": "$115,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 4)"}, {"Referencia (SKU)": 442332, "Nombre/Marca": "[Aldo Masconi] Mocasin Formal de Hombre Aldo masconi B24173-3", "Valor": "$115,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 4)"}, {"Referencia (SKU)": 451456, "Nombre/Marca": "[24 Walks] Sandalia Casual de Hombre 24 walks Nordik", "Valor": "$135,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 4)"}, {"Referencia (SKU)": 442344, "Nombre/Marca": "[Aldo Masconi] Mocasin Casual de Hombre Aldo masconi B24173-4", "Valor": "$123,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 4)"}, {"Referencia (SKU)": 442841, "Nombre/Marca": "[Throwing] Mocasin Casual de Hombre Throwing Ad2325m", "Valor": "$115,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 4)"}, {"Referencia (SKU)": 451516, "Nombre/Marca": "[Aldo Masconi] Mocasin Casual de Hombre Aldo masconi 0482-1", "Valor": "$203,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 4)"}, {"Referencia (SKU)": 451528, "Nombre/Marca": "[Aldo Masconi] Mocasin Casual de Hombre Aldo masconi 0426-1", "Valor": "$203,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 4)"}, {"Referencia (SKU)": 442829, "Nombre/Marca": "[Throwing] Tenis Deportivo de Hombre Throwing  aa50169m(eco)", "Valor": "$119,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 4)"}, {"Referencia (SKU)": 426368, "Nombre/Marca": "[24 Walks] Tenis Casual de Hombre 24 walks Sa40871m", "Valor": "$123,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 4)"}, {"Referencia (SKU)": 451716, "Nombre/Marca": "[Aldo Masconi] Mocasin Casual de Hombre Aldo masconi Varsity", "Valor": "$203,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 4)"}, {"Referencia (SKU)": 451722, "Nombre/Marca": "[Aldo Masconi] Mocasin Casual de Hombre Aldo masconi Varsi-1", "Valor": "$203,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 5)"}, {"Referencia (SKU)": 449300, "Nombre/Marca": "[24 Walks] Tenis Casual de Hombre 24 walks Floko", "Valor": "$203,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 5)"}, {"Referencia (SKU)": 451260, "Nombre/Marca": "[Throwing] Tenis Casual de Hombre Throwing 2.283.203", "Valor": "$104,900.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 5)"}, {"Referencia (SKU)": 451740, "Nombre/Marca": "[Aldo Masconi] Tenis Casual de Hombre Aldo masconi James", "Valor": "$203,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 5)"}, {"Referencia (SKU)": 451273, "Nombre/Marca": "[Throwing] Tenis Deportivo de Hombre Throwing  4935.312", "Valor": "$104,900.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 5)"}, {"Referencia (SKU)": 442709, "Nombre/Marca": "[Throwing] Tenis Deportivo de Hombre Throwing  ae51573m", "Valor": "$123,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 5)"}, {"Referencia (SKU)": 442648, "Nombre/Marca": "[24 Walks] Tenis Casual de Hombre 24 walks Ca50206m", "Valor": "$123,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 5)"}, {"Referencia (SKU)": 442673, "Nombre/Marca": "[24 Walks] Tenis Casual de Hombre 24 walks Sw53185m", "Valor": "$123,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 5)"}, {"Referencia (SKU)": 449277, "Nombre/Marca": "[24 Walks] Tenis Casual de Hombre 24 walks Urbax", "Valor": "$203,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 5)"}, {"Referencia (SKU)": 443301, "Nombre/Marca": "[24 Walks] Tenis Casual de Hombre 24 walks  2276.229", "Valor": "$123,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 5)"}, {"Referencia (SKU)": 449288, "Nombre/Marca": "[24 Walks] Tenis Casual de Hombre 24 walks Ritmo", "Valor": "$203,920.00", "Caracter\u00edsticas": "Calzado Outdoor, Deportivo, Hombre (P\u00e1g 5)"}];
+
+        // Renderizado del Gráfico de BI con Chart.js
+        const ctx = document.getElementById('chartMarcas').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: marcasLabels,
+                datasets: [{
+                    label: 'Productos',
+                    data: marcasValores,
+                    backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6c757d'],
+                    borderRadius: 8,
+                    borderWidth: 0
+                }]
+            },
+            options: { 
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        // Inyección y Filtrado Dinámico de Productos en la Tabla
+        const tabla = document.getElementById('tablaProductos');
+        const buscador = document.getElementById('buscador');
+
+        function renderizarTabla(lista) {
+            tabla.innerHTML = '';
+            lista.forEach(prod => {
+                const fila = `<tr>
+                    <td><span class="badge bg-secondary">${prod['Referencia (SKU)']}</span></td>
+                    <td class="fw-semibold">${prod['Nombre/Marca']}</td>
+                    <td><span class="badge bg-success fs-6">${prod['Valor'] || prod['Valores'] || 'No Disponible'}</span></td>
+                    <td><small class="text-muted">${prod['Características']}</small></td>
+                </tr>`;
+                tabla.innerHTML += fila;
+            });
+        }
+
+        // Inicial
+        renderizarTabla(productos);
+
+        // Evento de búsqueda
+        buscador.addEventListener('input', (e) => {
+            const termino = e.target.value.toLowerCase();
+            const filtrados = productos.filter(p =>
+                p['Nombre/Marca'].toLowerCase().includes(termino) ||
+                String(p['Referencia (SKU)']).toLowerCase().includes(termino)
+            );
+            renderizarTabla(filtrados);
+        });
+    </script>
+</body>
+</html>
